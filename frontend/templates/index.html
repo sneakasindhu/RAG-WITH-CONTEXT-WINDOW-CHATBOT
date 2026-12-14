@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bloom AI Chat</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <button class="icon-button mobile-only" id="closeSidebar" aria-label="Close sidebar">&times;</button>
+        <div class="brand-mark">B</div>
+        <div>
+          <div class="brand-name">bloom</div>
+          <div class="brand-subtitle">your study companion</div>
+        </div>
+      </div>
+
+      <button class="new-chat-button" id="newChatButton">
+        <span aria-hidden="true">+</span> New conversation
+      </button>
+
+      <label class="search-box" aria-label="Search chats">
+        <span aria-hidden="true">&#8981;</span>
+        <input id="chatSearch" type="search" placeholder="Find a conversation">
+      </label>
+
+      <nav class="sidebar-section">
+        <div class="section-heading">
+          <div class="section-label">Your conversations</div>
+          <span class="section-count" id="conversationCount"></span>
+        </div>
+        <div id="conversationList" class="conversation-list"></div>
+      </nav>
+
+      <nav class="sidebar-footer">
+        <div class="section-label">Workspace</div>
+        <button class="nav-item active" data-panel="chat"><span aria-hidden="true">&#9673;</span> Chat</button>
+        <button class="nav-item" data-panel="context"><span aria-hidden="true">&#8644;</span> Memory</button>
+        <button class="nav-item" data-panel="rag"><span aria-hidden="true">&#9635;</span> My documents</button>
+        <div class="sidebar-profile">
+          <div class="profile-avatar">B</div>
+          <div class="profile-copy"><strong>Bloom workspace</strong><span>Private and local</span></div>
+          <span class="profile-status" title="Local workspace"></span>
+        </div>
+      </nav>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close navigation"></button>
+
+    <main class="main-area">
+      <section class="panel chat-panel" id="chatPanel">
+        <div class="chat-header">
+          <div class="header-leading">
+            <button class="icon-button menu-button" id="openSidebar" aria-label="Open sidebar">&#9776;</button>
+            <div class="chat-heading">
+              <div class="chat-title" id="chatTitle">New chat</div>
+              <div class="chat-subtitle" id="chatSubtitle">Groq AI · document-aware</div>
+            </div>
+          </div>
+          <div class="chat-actions">
+            <button class="icon-button" id="renameChat" title="Rename conversation" aria-label="Rename conversation">&#9998;</button>
+            <button class="icon-button" id="exportMenu" title="Export conversation" aria-label="Export conversation">&#8681;</button>
+            <button class="icon-button danger" id="deleteChat" title="Delete conversation" aria-label="Delete conversation">&#128465;</button>
+          </div>
+        </div>
+
+        <div class="messages" id="messages">
+          <div class="welcome" id="welcome">
+            <div class="welcome-eyebrow"><span class="welcome-sparkle">&#10022;</span> YOUR PERSONAL STUDY SPACE</div>
+            <h1>Good ideas<br><em>start somewhere.</em></h1>
+            <p>Ask a question, explore an idea, or bring your notes into the conversation.</p>
+            <div class="suggestions">
+              <button data-prompt="Explain a difficult topic in simple steps"><span class="suggestion-icon">&#10022;</span><span><strong>Make it make sense</strong><small>Break down a tricky idea</small></span><span class="suggestion-arrow">&#8599;</span></button>
+              <button data-prompt="Summarize the key ideas from my uploaded documents"><span class="suggestion-icon">&#9776;</span><span><strong>Study from my notes</strong><small>Find the important ideas</small></span><span class="suggestion-arrow">&#8599;</span></button>
+              <button data-prompt="Create a study plan for an upcoming exam"><span class="suggestion-icon">&#9711;</span><span><strong>Plan my study time</strong><small>Build a simple study plan</small></span><span class="suggestion-arrow">&#8599;</span></button>
+              <button data-prompt="Help me understand the main ideas in my documents"><span class="suggestion-icon">&#10003;</span><span><strong>Get ready for a test</strong><small>Review with focused questions</small></span><span class="suggestion-arrow">&#8599;</span></button>
+            </div>
+          </div>
+        </div>
+
+        <form class="composer" id="chatForm">
+          <div id="attachmentList" class="attachment-list"></div>
+          <div class="composer-row">
+            <button type="button" class="attach-button" id="attachButton" title="Add a document" aria-label="Add a document">&#43;</button>
+            <textarea id="messageInput" rows="1" placeholder="Ask Bloom anything..." maxlength="10000" aria-label="Message Bloom"></textarea>
+            <button type="submit" class="send-button" id="sendButton" disabled aria-label="Send message">&#8593;</button>
+          </div>
+          <input id="fileInput" type="file" accept=".pdf,.docx,.txt" multiple hidden>
+          <div class="composer-bottom"><span class="composer-hint">Enter to send <i>·</i> Shift + Enter for a new line</span><span class="composer-status" id="composerStatus"></span></div>
+        </form>
+      </section>
+
+      <section class="panel settings-panel hidden" id="contextPanel">
+        <div class="settings-header">
+          <button class="back-button" data-back="chat">&larr;</button>
+          <div>
+            <h2>Context Window</h2>
+            <p>Choose how many recent messages are sent to Groq.</p>
+          </div>
+        </div>
+        <div class="settings-card">
+          <div class="preset-grid" id="contextPresets">
+            <button data-limit="5">5 messages</button>
+            <button data-limit="10">10 messages</button>
+            <button data-limit="20" class="selected">20 messages</button>
+            <button data-limit="30">30 messages</button>
+            <button data-limit="50">50 messages</button>
+          </div>
+          <label class="field-label" for="contextSlider">Custom limit</label>
+          <div class="slider-row">
+            <input type="range" id="contextSlider" min="1" max="100" value="20">
+            <input type="number" id="contextInput" min="1" max="100" value="20">
+          </div>
+          <div class="usage-row">
+            <strong id="contextValue">Context: 20 messages</strong>
+            <span id="contextUsage">Usage: 0 / 20</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="contextProgress"></div></div>
+          <p class="hint">Reducing this limit does not delete previous chat messages.</p>
+        </div>
+      </section>
+
+      <section class="panel settings-panel hidden" id="ragPanel">
+        <div class="settings-header">
+          <button class="back-button" data-back="chat">&larr;</button>
+          <div>
+            <h2>RAG Documents</h2>
+            <p>Ground answers in your PDF, DOCX, and TXT files.</p>
+          </div>
+        </div>
+        <div class="settings-card">
+          <div class="toggle-row">
+            <div><strong>Document retrieval</strong><p>Search uploaded documents for answers.</p></div>
+            <label class="toggle"><input type="checkbox" id="ragEnabled" checked><span></span></label>
+          </div>
+          <div id="dropZone" class="drop-zone">
+            <strong>Drop documents here</strong>
+            <span>or <button type="button" id="browseDocuments">browse files</button></span>
+            <small>PDF, DOCX, TXT - maximum 25 MB each</small>
+          </div>
+          <input type="file" id="ragFileInput" accept=".pdf,.docx,.txt" multiple hidden>
+          <div class="document-list" id="documentList"></div>
+          <div class="rag-fields">
+            <label><span>Chunk size</span><input type="number" id="chunkSize" min="100" max="5000" value="1000"></label>
+            <label><span>Chunk overlap</span><input type="number" id="chunkOverlap" min="0" max="4999" value="200"></label>
+            <label><span>Top K</span><input type="number" id="topK" min="1" max="50" value="5"></label>
+            <label><span>Similarity threshold</span><input type="number" id="threshold" min="0" max="1" step="0.05" value="0.35"></label>
+          </div>
+          <button class="save-button" id="saveRag">Save RAG settings</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
